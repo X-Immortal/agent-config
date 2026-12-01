@@ -1,60 +1,34 @@
 # Agent 配置与资源
 
-集中管理可复用的 Agent 配置与资源。
+集中管理跨项目、跨宿主（Antigravity、Codex 等）可复用的工程规范、对话准则与 Agent Skills。
 
-## 内容导航
+## 分层架构与内容导航
 
-| 位置 | 内容与用途 |
+仓库按**常驻极薄、细节按需渐进加载**的四层结构组织：
+
+1. **入口基线**：[AGENTS.md](AGENTS.md) — 通用 Git 约定、协作视角、授权边界与下层规范的触发条件；各宿主入口（如 `GEMINI.md`、`~/.codex/AGENTS.md`）按自身模型特性与运行环境裁剪选用，不强求完全一致。
+2. **行为准绳**：
+   - [GenSE/guidelines/engineering-discipline.md](GenSE/guidelines/engineering-discipline.md) — 开发与重构时的步幅、设计/防御克制、质量内建与文档纯粹性底线；
+   - [writing/guidelines/conversation-writing.md](writing/guidelines/conversation-writing.md) — 工程对话的抽象层级、动作对象与事实边界规范。
+3. **Skill 摘要与路由**：各 `SKILL.md` 保持精简，提供核心原则摘要与阶段/技术栈路由表（`naming-discipline` 与 `clean-pdf` 为独立专项写作 Skill）。
+4. **按需参考细则**：位于各 Skill 的 `references/` 目录，拆分为**通用工程/流程细则**与**可组合的技术栈模块**，仅在涉及对应阶段或技术栈时读取。
+
+| 目录 / 文件 | 内容与用途 |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | 通用开发约定 |
+| [AGENTS.md](AGENTS.md) | 通用开发约定与协作基线 |
 | [GenSE/guidelines](GenSE/guidelines/) | 工程执行与行为准则 |
-| [GenSE/skills](GenSE/skills/) | 生成式软件工程工作流，以及前端、后端、配置与运维技能 |
-| [writing/guidelines](writing/guidelines/) | 对话表达规范 |
-| [writing/skills](writing/skills/) | 持久化文字规范与简洁风 PDF 生成规范 |
-| [third-party](third-party/README.md) | 第三方技能、上游来源、固定提交、许可证与本地适配说明 |
+| [GenSE/skills](GenSE/skills/) | 全流程工作流（`gense-workflow`）及前后端、配置运维规范（`backend-engineering`、`frontend-engineering`、`devops-and-config`） |
+| [writing/guidelines](writing/guidelines/) | 日常工程对话表达规范 |
+| [writing/skills](writing/skills/) | 持久化文字规范（`naming-discipline`）与简洁风 PDF 规范（`clean-pdf`） |
+| [third-party](third-party/README.md) | 第三方前端/设计 Skills、上游来源、固定提交、许可证与本地适配说明 |
 
-## 推荐部署方式
+## 部署与接入方式
 
-Skill 推荐按整个目录链接到 Agent 的技能目录，使 `SKILL.md` 和附带资源保持在一起，修改仓库即可更新已安装的内容。不支持链接的工具可复制完整目录。
+### 1. 接入全局规则
 
-### Windows：为 Skill 建立目录链接
+从 [AGENTS.md](AGENTS.md) 挑选需要的条目放入对应宿主的全局规则文件（例如 Antigravity 的 `~/.gemini/config/GEMINI.md`、Codex 的 `~/.codex/AGENTS.md`），再补充各自宿主的运行环境约定（如 WSL/PowerShell 选择、文档处理的 Python 偏好）与针对模型偏差的纠偏约束。
 
-使用目录联接（junction），以下以 `backend-engineering` 为例，替换两处路径后执行：
-
-```powershell
-$repoRoot = (Resolve-Path -LiteralPath '<仓库绝对路径>').Path
-$skillRoot = '<Agent 技能目录的绝对路径>'
-$source = Join-Path $repoRoot 'GenSE/skills/backend-engineering'
-$destination = Join-Path $skillRoot 'backend-engineering'
-
-New-Item -ItemType Directory -Path $skillRoot -Force | Out-Null
-if (Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue) {
-    throw "目标位置已存在：$destination"
-}
-New-Item -ItemType Junction -Path $destination -Target $source
-```
-
-### Linux / macOS：为 Skill 建立符号链接
-
-同样以 `backend-engineering` 为例，替换两处绝对路径后执行：
-
-```bash
-repo_root='/absolute/path/to/agent-config'
-skill_root='/absolute/path/to/agent/skills'
-source_dir="$repo_root/GenSE/skills/backend-engineering"
-target_dir="$skill_root/backend-engineering"
-
-mkdir -p "$skill_root"
-if [ -e "$target_dir" ] || [ -L "$target_dir" ]; then
-    printf '目标位置已存在：%s\n' "$target_dir" >&2
-else
-    ln -s "$source_dir" "$target_dir"
-fi
-```
-
-### 选用规则
-
-从 [AGENTS.md](AGENTS.md) 中挑选需要的条目，加入自己的全局或项目规则文件。需要使用 guideline 时，可以加入对应的读取要求：
+需要启用准则文件时，在全局规则中注明按需读取路径：
 
 ```text
 处理功能开发、架构调整或代码重构前，读取：
@@ -64,15 +38,45 @@ fi
 <仓库绝对路径>/writing/guidelines/conversation-writing.md
 ```
 
-## 路径与运行依赖
+### 2. 挂载 Skills
 
-- 文档中的相对文件链接以所在文档为基准；Skill 内的资源路径及 `<skill-base-dir>` 以该 Skill 的 `SKILL.md` 所在目录为基准。
-- 执行脚本时使用解析后的路径，输出目录指向正在处理的项目。
-- `ui-ux-pro-max` 需要 Python 3；`impeccable` 由启动器下载并校验平台引擎；PDF 生成需要相应的生成与渲染工具。
-- 移动仓库后，需更新安装链接和外部引用。
+- **Antigravity（推荐通过 `skills.json` 登记目录）**
 
-## 版本维护
+  在 Windows 下，Antigravity 的全局目录扫描不会穿透 `~/.gemini/config/skills/` 内的目录联接（`<JUNCTION>`）。建议直接在 `~/.gemini/config/skills.json` 中登记仓库内的三个 Skill 父目录（修改仓库即实时生效，无需复制）：
 
-链接部署使用当前工作区内容，未提交修改和分支切换也会影响已安装的 Skill。需要固定版本时，可让链接指向指定提交的独立 checkout 或 worktree。
+  ```json
+  {
+    "entries": [
+      { "path": "D:/path/to/agent-config/GenSE/skills" },
+      { "path": "D:/path/to/agent-config/writing/skills" },
+      { "path": "D:/path/to/agent-config/third-party/web-frontend" }
+    ]
+  }
+  ```
 
-第三方资源的上游提交、本地适配与更新方法见 [第三方 Skills 说明](third-party/README.md)。
+- **Codex / Linux / macOS（目录符号链接）**
+
+  将 `GenSE/skills/*`、`writing/skills/*` 与 `third-party/web-frontend/*` 下的 Skill 目录符号链接到目标 Agent 的 `skills/` 目录（例如 `~/.codex/skills/`）；不支持符号链接的工具可直接复制完整 Skill 目录：
+
+  ```bash
+  repo_root='/absolute/path/to/agent-config'
+  skill_root="$HOME/.codex/skills"
+  mkdir -p "$skill_root"
+
+  for dir in \
+    "$repo_root"/GenSE/skills/* \
+    "$repo_root"/writing/skills/* \
+    "$repo_root"/third-party/web-frontend/*; do
+    [ -d "$dir" ] || continue
+    name="$(basename "$dir")"
+    ln -sfn "$dir" "$skill_root/$name"
+  done
+  ```
+
+## 路径、依赖与版本维护
+
+- **路径基准**：文档中的相对链接以所在文档为基准；Skill 内的资源路径及 `<skill-base-dir>` 以对应 `SKILL.md` 所在目录为基准，执行结果输出到当前目标项目。
+- **运行依赖**：文档生成、格式转换与 PDF 逐页检查优先通过 Python（如 `uv run --with ...`）完成；`ui-ux-pro-max` 依赖 Python 3；`impeccable` 首次执行时由启动器下载并校验平台引擎。
+- **版本维护**：直连当前工作区时，未提交改动和分支切换会直接影响已挂载的 Skill；需要稳定版本时，可将挂载路径指向固定提交的独立 `git worktree` 或 checkout。移动仓库位置后同步更新全局规则与 `skills.json` / 软链接。
+
+第三方资源的固定提交、适配方式与许可证见 [第三方 Skills 说明](third-party/README.md)。
