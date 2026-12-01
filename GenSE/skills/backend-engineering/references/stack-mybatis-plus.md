@@ -12,7 +12,8 @@
 
 ## 2. Wrapper 与 Mapper 显式 SQL 的分工边界
 
-1. **Service 层使用简洁 Wrapper**
-   - 当动态过滤或条件更新可用 Wrapper 在数行内简短清晰地表达、且不在多处重复时，直接在 Service 层构造 Wrapper。
+1. **Wrapper 统一收口在持久层接口**
+   - 单表条件查询、条件更新和分页优先在对应实体的 `BaseMapper` 接口中通过 `default` 方法配合 `LambdaQueryWrapper` / `LambdaUpdateWrapper` 实现，对外暴露具有业务语义的方法。
+   - Service 层只依赖持久层接口的业务方法，不在 Service 层直接拼接 Wrapper；同时避免为了包装 `BaseMapper` 而额外新建一层无意义的转发类。
 2. **复杂查询与并发原子更新下沉至 Mapper SQL**
-   - 当查询涉及多表关联聚合、复杂动态条件组合（导致在 Service 方法中大段拼接 SQL 片段），或涉及高并发原子条件更新（如在 `UPDATE` 的 `WHERE` 子句中校验库存/配额余量并原子递增占用量）时，将其下沉至 Mapper 中编写清晰的显式 SQL，并检查受影响行数。
+   - 当查询涉及多表关联聚合、复杂动态条件组合，或涉及高并发原子条件更新（如在 `UPDATE` 的 `WHERE` 子句中校验库存/配额余量并原子递增占用量）与显式行锁时，将其下沉至 Mapper 中编写清晰的显式 SQL（注解或 XML），并检查受影响行数；迁移完成后同步清理失去调用方的旧方法及 XML。
