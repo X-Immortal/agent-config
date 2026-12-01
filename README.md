@@ -40,38 +40,41 @@
 
 ### 2. 挂载 Skills
 
-- **Antigravity（推荐通过 `skills.json` 登记目录）**
+- **Antigravity（通过 `skills.json` 登记父目录）**
 
-  在 Windows 下，Antigravity 的全局目录扫描不会穿透 `~/.gemini/config/skills/` 内的目录联接（`<JUNCTION>`）。建议直接在 `~/.gemini/config/skills.json` 中登记仓库内的三个 Skill 父目录（修改仓库即实时生效，无需复制）：
+  在 `~/.gemini/config/skills.json` 中直接登记仓库内的三个 Skill 父目录（Windows 下路径使用 `D:/...` 正斜杠），改仓库即实时生效，无需逐个建链接，也能避开 Windows 下目录扫描不穿透 `<JUNCTION>` 的问题：
 
   ```json
   {
     "entries": [
-      { "path": "D:/path/to/agent-config/GenSE/skills" },
-      { "path": "D:/path/to/agent-config/writing/skills" },
-      { "path": "D:/path/to/agent-config/third-party/web-frontend" }
+      { "path": "<仓库绝对路径>/GenSE/skills" },
+      { "path": "<仓库绝对路径>/writing/skills" },
+      { "path": "<仓库绝对路径>/third-party/web-frontend" }
     ]
   }
   ```
 
-- **Codex / Linux / macOS（目录符号链接）**
+- **Codex 及其他从 `skills/` 扫描的 Agent（建立目录链接）**
 
-  将 `GenSE/skills/*`、`writing/skills/*` 与 `third-party/web-frontend/*` 下的 Skill 目录符号链接到目标 Agent 的 `skills/` 目录（例如 `~/.codex/skills/`）；不支持符号链接的工具可直接复制完整 Skill 目录：
+  将 `GenSE/skills/*`、`writing/skills/*` 与 `third-party/web-frontend/*` 下的 Skill 目录链接到目标 Agent 的 `skills/` 目录（如 `~/.codex/skills/`）；不支持链接的工具直接复制完整目录：
 
-  ```bash
-  repo_root='/absolute/path/to/agent-config'
-  skill_root="$HOME/.codex/skills"
-  mkdir -p "$skill_root"
+  - **Linux / macOS / WSL（符号链接）**：
 
-  for dir in \
-    "$repo_root"/GenSE/skills/* \
-    "$repo_root"/writing/skills/* \
-    "$repo_root"/third-party/web-frontend/*; do
-    [ -d "$dir" ] || continue
-    name="$(basename "$dir")"
-    ln -sfn "$dir" "$skill_root/$name"
-  done
-  ```
+    ```bash
+    repo_root='/absolute/path/to/agent-config'
+    skill_root="$HOME/.codex/skills"
+    mkdir -p "$skill_root"
+
+    for dir in \
+      "$repo_root"/GenSE/skills/* \
+      "$repo_root"/writing/skills/* \
+      "$repo_root"/third-party/web-frontend/*; do
+      [ -d "$dir" ] || continue
+      ln -sfn "$dir" "$skill_root/$(basename "$dir")"
+    done
+    ```
+
+  - **Windows 原生目录（PowerShell 目录联接）**：对上述三个父目录下的各 Skill 子目录执行 `New-Item -ItemType Junction -Path "$skillRoot\<skill>" -Target "$dir"`。
 
 ## 路径、依赖与版本维护
 
