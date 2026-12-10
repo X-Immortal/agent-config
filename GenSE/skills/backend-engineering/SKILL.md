@@ -1,6 +1,6 @@
 ---
 name: backend-engineering
-description: 用于后端系统开发、业务模块与分层设计、持久层实现、事务与并发一致性控制或后端重构。提供跨语言的通用后端工程规范（模块边界、关注点分离、强类型枚举、数据访问与并发安全、声明式校验与精简异常处理），以及可按需自由组合的后端技术栈参考（Spring Boot、MyBatis-Plus、MySQL）。
+description: 用于后端系统开发、业务模块与分层设计、持久层实现、事务与并发一致性控制或后端重构。提供跨语言的通用后端工程规范（模块边界、关注点分离、强类型枚举、数据访问与并发安全、声明式校验与精简异常处理），以及可按需自由组合的后端技术栈参考（Spring Boot、MyBatis-Plus、MySQL、Python/FastAPI）。
 ---
 
 # 后端工程规范（核心摘要与技术栈导航）
@@ -21,5 +21,6 @@ description: 用于后端系统开发、业务模块与分层设计、持久层�
 | :--- | :--- |
 | **跨语言通用后端工程完整细则与案例** | [references/general-backend.md](references/general-backend.md) |
 | **Java 17+ & Spring Boot 3.x**（Jakarta、`application.yml`、Validation、Lombok/Record、Springdoc） | [references/stack-spring-boot.md](references/stack-spring-boot.md) |
+| **Python 3.12+ & FastAPI**（`src/` 布局、`StrEnum`、内聚错误码、Pydantic 契约、连接池、uv/Ruff） | [references/stack-python-fastapi.md](references/stack-python-fastapi.md) |
 | **MyBatis-Plus**（`BaseMapper`、分页插件、`Wrapper` 与 Mapper 显式 SQL 边界） | [references/stack-mybatis-plus.md](references/stack-mybatis-plus.md) |
 | **MySQL**（受支持版本选型、`utf8mb4`、初始化脚本、端口映射、原子条件更新与统一锁序） | [references/stack-mysql.md](references/stack-mysql.md) |
